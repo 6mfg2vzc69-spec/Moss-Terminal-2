@@ -240,6 +240,15 @@ nav button svg{width:18px;height:18px;margin-bottom:1px}
 
 /* 15. Start Workout: 75% transparent. */
 .go{background:linear-gradient(180deg,rgba(252,248,235,.25),rgba(236,242,238,.25))}
+
+/* 16. Start Workout: chamfered and slimmer. Ring = ::before, fill = ::after;
+      the glow sits on the button so the clip-path does not cut it off. */
+#start{--o:16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px;position:relative;isolation:isolate;gap:12px;margin-top:18px;padding:11px 12px;border:0;border-radius:0;background:none;box-shadow:none;font-size:clamp(23px,7vw,30px);filter:drop-shadow(0 0 3px rgba(118,205,250,.9)) drop-shadow(0 0 12px rgba(64,170,235,.6))}
+#start::before,#start::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+#start::before{background:#86d3fb;clip-path:polygon(var(--o),16px 0,17.25px 3px,3px 17.25px,3px calc(100% - 17.25px),17.25px calc(100% - 3px),calc(100% - 17.25px) calc(100% - 3px),calc(100% - 3px) calc(100% - 17.25px),calc(100% - 3px) 17.25px,calc(100% - 17.25px) 3px,17.25px 3px,16px 0)}
+#start::after{background:linear-gradient(180deg,rgba(252,248,235,.25),rgba(236,242,238,.25));clip-path:polygon(var(--o))}
+#start svg{width:24px;height:24px}
+#start:active{filter:brightness(.96) drop-shadow(0 0 6px rgba(64,170,235,.8))}
 </style></head><body>
 <!-- #app  — EVERY screen is drawn here by JavaScript (Log, History, Stats, More,
              exercise editor). Nothing inside it is written by hand. -->
