@@ -1,40 +1,4 @@
-// =====================================================================
-// PROGRAM.JS  -  the file you edit to change the programme
-// =====================================================================
-// WHAT IT HOLDS
-//   EX    the exercises in Workout A and Workout B
-//   TG    weekly target weights (kg) for the 4 main lifts, weeks 1 to 12
-//   PH    the phase name for each week
-//   RPE   the effort target shown for each week
-//
-// SAFE-EDITING RULES  (one typo here stops the whole app loading)
-//   1. Keep every quote mark " and every comma , exactly as in the lines
-//      around your edit. Each item in a list ends with a comma, except the last.
-//   2. Never change an exercise id ("sq", "bn", "dl", "oh", "rw" ...).
-//      Your logged history is stored against the id.
-//   3. Every list of weeks needs exactly 12 entries (week 1 first).
-//   4. Deload weeks must be spelled exactly "DELOAD" in PH (capitals). The app
-//      checks that word to switch to 2 sets and lighter loads.
-//   5. After saving, reload the app (close and reopen it) to see the change.
-//
-// HOW EACH EXERCISE LINE IS READ
-//   X( id , "Full name" , "Short name" , "TAG" , repsLow , repsHigh ,
-//      startKg , restSeconds , "Swap-for exercise" , "Coaching cue" )
-//   Example:  X("sq","Barbell Back Squat","Back Squat","LOWER",5,7,50,180,
-//               "Hack Squat / Leg Press","Brace hard to parallel")
-//   - startKg: used by the accessory lifts. Main lifts (sq, bn, dl, oh) take
-//     their weight from the TG table instead. Use 0 for bodyweight.
-//   - restSeconds: the rest timer length (180 = 3 minutes).
-//   - Set count is not here: it is 3, or 2 in DELOAD weeks (see nset() in index.html).
-//
-// TO ADD AN EXERCISE: copy one X(...) line, give it a NEW unique id, edit it,
-//   and paste it inside the right list (EX.A or EX.B) with a comma after it.
-// TO REMOVE ONE: delete its whole X(...) line (and its comma).
-//
-// IMPORTANT: edits made inside the app (More > Your exercises) are saved on the
-//   phone and sit ON TOP of this file. If a change here does not appear, that
-//   exercise has an in-app edit: open it there and tap "Reset to original".
-// =====================================================================
+// Your programme: exercises, weekly weights, phases and RPE. Edit here.
 // A. DATA — EXERCISES
 //    X(id, full name, short name, tag, repsLow, repsHigh, startKg, restSeconds, swapExercise, cue)
 //    EX.A = Workout A (squat, bench, row, face pull, leg curl, hammer curl)

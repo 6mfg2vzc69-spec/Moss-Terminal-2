@@ -1,48 +1,59 @@
 <!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <!-- =====================================================================
-      BARBELL SCOREBOARD · MOSS TERMINAL  -  phone-first gym tracker (PWA)
+      BARBELL SCOREBOARD · MOSS TERMINAL  —  a phone-first gym tracker
      =====================================================================
-     FILES IN THE REPO (all in one flat folder)
-       index.html            this file: design (CSS) and logic (JavaScript)
-       program.js            exercises, weekly weights, phases, RPE  (edit this)
-       manifest.webmanifest  makes it installable (name, colours, icons)
-       sw.js                 lets it open offline
-       icon-192.png, icon-512.png   Home Screen icons
-       README.md             launch and update steps (not used by the app)
-
-     HOW THIS FILE IS ORGANISED (top to bottom)
-       1. head      title, search description, phone viewport, PWA links, fonts
-       2. style     ALL visual design: colour tokens, paper texture, panels,
-                    scoreboard, cards, bottom dock, rest-timer screen
-       3. body      only 3 elements: #app (screen content), #nav (bottom dock),
-                    #tm (full-screen rest timer). JavaScript fills them in.
-       4. script    state, screen-drawing functions, event handlers, boot
-
+     WHAT IT IS
+       A single self-contained HTML file (no libraries, no server). It runs a
+       3-day A/B barbell programme: shows today's session, logs sets with
+       weight and rep steppers, runs a rest timer, and keeps history.
+     
+     HOW THE FILE IS ORGANISED (top to bottom)
+       1. head       page title, search description, phone viewport, Google Fonts
+       2. style      ALL visual design (colour tokens, paper texture, panels,
+                     scoreboard, cards, bottom dock, rest-timer screen)
+       3. body       only 3 elements: #app (screen content), #nav (bottom dock),
+                     #tm (full-screen rest timer). Everything else is generated
+                     by JavaScript.
+       4. script     data (exercises, weights), then state, then screen-drawing
+                     functions, then event handlers, then boot (render())
+     
      HOW IT WORKS IN ONE PARAGRAPH
        JavaScript keeps one object, S (the "state"). Each screen is a function
        that turns S into an HTML string and puts it in #app. Tapping something
        changes S, saves S to localStorage, and calls render() to redraw.
        There is no framework: render() simply rebuilds the screen each time.
-
-     WHERE TO CHANGE THINGS
-       Exercises, sets, rest, target weights, phases, RPE ... program.js
-       Colours ................ the :root block at the top of the style section
-       Reset all saved data ... change the value of KEY in the script (search KEY)
-
+     
+     THINGS PEOPLE USUALLY WANT TO CHANGE
+       - Target weights per week ........ search "// A. DATA — TARGET WEIGHTS PER WEEK (kg), weeks 1–12, from the PDF roadmap.
+//    sq=squat bn=bench dl=deadlift oh=overhead press. Index 0 = week 1.
+const TG="
+       - Exercises, sets, reps, rest ..... search "const X=" (or use the in-app
+                                           editor: More > Your exercises)
+       - Phase names / RPE per week ...... search "// A. DATA — phase name and RPE for each of the 12 weeks. DELOAD weeks (6 and 12)
+//    drop to 2 sets and lighter loads (see nset() and tgt()).
+const PH=" and "const RPE="
+       - Colours ......................... the :root block at the top of the style section
+       - Storage key (resets all data) ... search "// D. STATE & STORAGE
+//    KEY is the localStorage name. Change it to wipe all saved data.
+const KEY="
+     
      IMPORTANT BEHAVIOUR NOTES
        - Data is saved ONLY in this browser on this device (localStorage).
-         Use More > Copy backup regularly.
-       - The Home Screen app and a browser tab keep SEPARATE saved data. Log
-         from the Home Screen app only.
+         Use More > Copy backup regularly. A Home Screen icon and a browser tab
+         keep SEPARATE saved data.
+       - alert()/confirm() do not work in the hosted viewer, so every prompt is
+         drawn in-page.
        - Dark mode is intentionally not supported: the parchment look is fixed.
-       - Edit with care: text inside quotes or backticks in the script is code.
-         A missing quote or bracket stops the app. Change one thing at a time.
       -->
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12331b">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Barbell Scoreboard · Moss Terminal</title>
 <meta name="claude:search" content="A phone-first gym tracker for a 3-day A/B barbell strength programme. Parchment paper panels, forest green ribbons and glowing LED scoreboard digits. Shows today’s session with swap exercises, set-by-set logging with weight and rep steppers, a full-screen LED rest timer, history, stats, a 12-week roadmap and backup.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12331b"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Oswald:wght@400;500;600;700&family=Share+Tech+Mono&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
 /* 1. DESIGN TOKENS — colours, fonts and phone safe-area padding.
@@ -143,12 +154,10 @@ table{width:100%;border-collapse:collapse;text-align:center;font:600 16px var(--
 .ch{display:flex;gap:8px;margin:10px 0 2px;flex-wrap:wrap}.ch button{border:1px solid #7b8c57;background:rgba(255,250,231,.45);color:var(--acc);padding:7px 12px;font:600 14px var(--head);letter-spacing:.07em;text-transform:uppercase;border-radius:3px}.ch button.on{background:var(--forest);color:var(--on)}
 /* EXERCISE EDITOR form fields (.fl label, .fi input) */
 .fl{display:block;font:600 13px var(--head);letter-spacing:.12em;color:var(--mut);margin:12px 0 3px;text-transform:uppercase}.fi{width:100%;height:50px;padding:0 12px;border:2px solid var(--line);background:var(--fld);color:var(--ink);font:600 22px var(--head);border-radius:6px}.fi:focus{outline:0;border-color:#8fd04d}.lb2{font:700 14px var(--head);letter-spacing:.14em;color:var(--acc);margin:12px 0 2px}
-/* 9. BOTTOM DOCK — fixed, slim, translucent forest green. The notch tab is
-      nav::after. .on = active tab pill. .away slides it off-screen (added by JS
+/* 9. BOTTOM DOCK — fixed, slim, translucent forest green. .on = active tab pill. .away slides it off-screen (added by JS
       when you scroll down during a live workout, removed when you scroll up). */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;gap:2px;padding:7px 10px calc(3px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(24,62,34,.95),rgba(12,37,19,.97));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-top:1.5px solid #4f7340;border-radius:12px 12px 0 0;box-shadow:0 -6px 18px rgba(23,43,20,.25);transition:transform .25s ease}
 nav.away{transform:translateY(110%)}
-nav::after{content:"";position:absolute;left:50%;top:-6px;width:64px;height:10px;margin-left:-32px;border-radius:7px;background:linear-gradient(#173b20,#0c2513);border:1.5px solid #4f7340;box-shadow:inset 0 0 0 2px #0c2513,inset 0 0 0 3.5px #9bd35f;pointer-events:none}
 nav button{flex:1;max-width:130px;border:0;background:transparent;color:#a9c88a;padding:4px 2px 3px;font:600 11.5px/1.05 var(--head);letter-spacing:.09em;text-transform:uppercase;border-radius:14px}
 nav button svg{display:block;margin:0 auto 2px;width:20px;height:20px;stroke-width:2.2}
 nav button.on{color:#d9ff9b;background:rgba(160,230,100,.2)}
@@ -190,6 +199,47 @@ nav button.on svg{filter:drop-shadow(0 0 3px rgba(200,255,123,.55))}
 .ft{background:rgba(244,236,214,.93);padding:7px 12px;border-radius:6px}
 /* UTILITY */
 .hide{display:none!important}
+
+/* 11. V5: LOWER CONTENT, SLIM DOCK, CHAMFERED CARDS. --c = corner cut size. */
+#app{padding-top:22px}
+body{padding-bottom:60px}
+nav{padding:3px 8px calc(1px + env(safe-area-inset-bottom,0px))}
+nav button{padding:3px 2px 2px;min-height:38px}
+nav button svg{width:18px;height:18px;margin-bottom:1px}
+.panel,.sp,.ex,#tm .br,#tm .bx{--c:16px;position:relative;isolation:isolate;border:0;border-radius:0;box-shadow:none;background:#5f7046;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.panel::before,.sp::before,.ex::before,#tm .br::before,#tm .bx::before{content:"";position:absolute;inset:2px 2px 5px;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(91,81,48,.06) 0 1px,transparent 1px 4px),linear-gradient(145deg,var(--p1),var(--p2));clip-path:polygon(calc(var(--c) - 1px) 0,calc(100% - calc(var(--c) - 1px)) 0,100% calc(var(--c) - 1px),100% calc(100% - calc(var(--c) - 1px)),calc(100% - calc(var(--c) - 1px)) 100%,calc(var(--c) - 1px) 100%,0 calc(100% - calc(var(--c) - 1px)),0 calc(var(--c) - 1px))}
+.panel::after,.sp::after,.ex::after,#tm .br::after,#tm .bx::after{content:"";position:absolute;inset:7px 7px 10px;border:0;border-radius:0;pointer-events:none;background:rgba(105,123,70,.4);clip-path:polygon(evenodd,var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c),var(--c) 0,calc(var(--c) + .4px) 1px,1px calc(var(--c) + .4px),1px calc(100% - var(--c) - .4px),calc(var(--c) + .4px) calc(100% - 1px),calc(100% - var(--c) - .4px) calc(100% - 1px),calc(100% - 1px) calc(100% - var(--c) - .4px),calc(100% - 1px) calc(var(--c) + .4px),calc(100% - var(--c) - .4px) 1px,calc(var(--c) + .4px) 1px)}
+.sp{padding-bottom:20px}
+.sp.warn::before{background:#b5712a}
+#tm .bx{--c:22px;background:#86c85a}
+#tm .bx::before{inset:3px;background:repeating-linear-gradient(0deg,rgba(190,255,120,.06) 0 1px,transparent 1px 4px),linear-gradient(145deg,#071c0d,#194322 62%,#0c2814)}
+#tm .bx::after{inset:8px;background:rgba(160,235,110,.45)}
+#tm .dg{filter:drop-shadow(0 0 14px rgba(126,222,69,.5))}
+.sb{clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px)}
+#tm .cp{border-radius:0;clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),100% 100%,0 100%,0 100%,0 16px);padding-top:5vh}
+#tm .cp::before{border-radius:0;inset:8px 14px}
+#tm .cp::after{display:none}
+
+/* 12. Outer border on straight sides only; the angled corners have none. */
+.panel,.sp,.ex,#tm .br{background:linear-gradient(#5f7046,#5f7046) top/100% 2px no-repeat,linear-gradient(#5f7046,#5f7046) bottom/100% 5px no-repeat,linear-gradient(#5f7046,#5f7046) left/2px 100% no-repeat,linear-gradient(#5f7046,#5f7046) right/2px 100% no-repeat,repeating-linear-gradient(0deg,rgba(91,81,48,.06) 0 1px,transparent 1px 4px),linear-gradient(145deg,var(--p1),var(--p2))}
+.sp.warn{background:#b5712a!important}
+#tm .bx{background:linear-gradient(#86c85a,#86c85a) top/100% 2px no-repeat,linear-gradient(#86c85a,#86c85a) bottom/100% 3px no-repeat,linear-gradient(#86c85a,#86c85a) left/2px 100% no-repeat,linear-gradient(#86c85a,#86c85a) right/2px 100% no-repeat,repeating-linear-gradient(0deg,rgba(190,255,120,.06) 0 1px,transparent 1px 4px),linear-gradient(145deg,#071c0d,#194322 62%,#0c2814)}
+.panel::before,.sp::before,.ex::before,#tm .br::before,#tm .bx::before{content:none}
+
+/* 13. Rest timer uses rounded corners, not chamfers. */
+#tm .br,#tm .bx,#tm .cp{clip-path:none}
+#tm .br{border:1.5px solid #54703d;border-radius:14px;background:rgba(246,239,216,.4);box-shadow:inset 0 0 0 4px rgba(255,255,255,.25)}
+#tm .bx{border:3px solid #86c85a;border-radius:30px;background:repeating-linear-gradient(0deg,rgba(190,255,120,.06) 0 1px,transparent 1px 4px),linear-gradient(145deg,#071c0d,#194322 62%,#0c2814);box-shadow:inset 0 0 34px #041108}
+#tm .br::after{content:none}
+#tm .bx::after{inset:7px;background:none;clip-path:none;border:2px solid rgba(160,235,110,.35);border-radius:22px}
+#tm .cp{border-radius:22px 22px 0 0}
+#tm .cp::before{inset:6px;border-radius:17px}
+
+/* 14. Discard session: cream box in the app colours. */
+#dis{background:var(--p1);color:var(--forest);border:2px solid #5f7046;box-shadow:0 3px 0 rgba(12,41,19,.45)}
+
+/* 15. Start Workout: 75% transparent. */
+.go{background:linear-gradient(180deg,rgba(252,248,235,.25),rgba(236,242,238,.25))}
 </style></head><body>
 <!-- #app  — EVERY screen is drawn here by JavaScript (Log, History, Stats, More,
              exercise editor). Nothing inside it is written by hand. -->
@@ -211,8 +261,7 @@ nav button.on svg{filter:drop-shadow(0 0 3px rgba(200,255,123,.55))}
         H. Timer       openT(), tickT(), closeT()
         I. Events      one click/input/change handler per area (event delegation)
         J. Boot        render() -->
-<!-- program.js MUST load before the main script below: it defines EX, TG, PH and RPE. -->
-<script src="./program.js"></script>
+<script src="program.js"></script>
 <script>
 // B. OVERRIDES — ORIG keeps a pristine copy of every exercise. applyOv() copies
 //    your edits (S.ov, made in the exercise editor) over the originals, so
@@ -277,7 +326,7 @@ const tl=l=>'<div class="topline"><button class="menu" data-m="1" aria-label="Op
 //    updates the active dock tab, draws the right screen into #app, sets
 //    body[data-s] ("live" / "session" / "read") for the background, appends the
 //    fern footer (not on the live workout), and refreshes the scroll shading.
-function render(){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab==tab));if(ed)editS();else({log:logS,history:histS,stats:statS,more:moreS})[tab]();document.body.dataset.s=ed?"read":tab=="log"?(S.active?"live":"session"):"read";if(document.body.dataset.s!="live")app.insertAdjacentHTML("beforeend",FT);sp();$('nav').classList.remove('away');if(wk)app.insertAdjacentHTML("afterbegin",'<div class="sp" style="background:#b5712a;color:#fff">'+wk+'</div>')}
+function render(){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab==tab));if(ed)editS();else({log:logS,history:histS,stats:statS,more:moreS})[tab]();document.body.dataset.s=ed?"read":tab=="log"?(S.active?"live":"session"):"read";if(document.body.dataset.s!="live")app.insertAdjacentHTML("beforeend",FT);sp();$('nav').classList.remove('away');if(wk)app.insertAdjacentHTML("afterbegin",'<div class="sp warn" style="color:#fff">'+wk+'</div>')}
 // F. LOG TAB — start screen (today's session preview + pinch check-in),
 //    or the live workout, or the post-workout summary, or "week complete".
 function logS(){
@@ -394,6 +443,5 @@ app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return
 app.addEventListener("change",e=>{const t=e.target;if(t.id=="wsel"){S.week=+t.value;save();render()}else if(t.id=="sw"){S.swaps=t.checked;save()}});
 // J. BOOT — draw the first screen
 render();
-// Register sw.js so the app opens offline once installed (needs https; GitHub Pages provides it).
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
